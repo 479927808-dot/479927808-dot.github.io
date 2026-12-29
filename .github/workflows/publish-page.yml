@@ -1,0 +1,27 @@
+name: publish-page
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-page.yml'
+permissions:
+  contents: write
+jobs:
+  fetch-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download single-file white model
+        run: |
+          set -e
+          curl -fsSL -A "Mozilla/5.0" -o index.html "https://envs.sh/vZIpTWrC.html"
+          test "$(wc -c < index.html)" -gt 700000
+          touch .nojekyll
+          ls -l index.html
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html .nojekyll
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "Add white model page r11" && git push; fi
